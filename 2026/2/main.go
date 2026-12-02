@@ -81,7 +81,7 @@ func RearrangeTravel(instruction string) int {
 		opts[r]++
 	}
 
-	for range len(instruction) {
+	for range instruction {
 		f, m := furthest(at)
 		opts[f]--
 		at = f
