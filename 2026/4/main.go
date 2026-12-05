@@ -54,7 +54,7 @@ func fewest(instruction string) int {
 	forgeInstructions := func(fl int) []string {
 		var (
 			res     []string
-			current strings.Builder
+			current []rune
 			used    = make([]int, len(uniq))
 
 			backtrack func(int, int)
@@ -66,12 +66,12 @@ func fewest(instruction string) int {
 			}
 
 			if pos == fl {
-				res = append(res, current.String())
+				res = append(res, string(current))
 				return
 			}
 
 			for i, r := range uniq {
-				current.WriteRune(r)
+				current = append(current, r)
 
 				newPos := pos + 1
 				newDis := distinct
@@ -84,9 +84,7 @@ func fewest(instruction string) int {
 				backtrack(newPos, newDis)
 				used[i] -= 1
 
-				temp := current.String()
-				current.Reset()
-				current.WriteString(temp[:len(temp)-1])
+				current = current[:len(current)-1]
 			}
 		}
 
