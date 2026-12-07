@@ -13,19 +13,23 @@ const (
 )
 
 func main() {
-	fmt.Println(bruteforce(TEST)) // 4268
+	fmt.Println(BruteForce(TEST)) // 4268
 	fmt.Println()
-	fmt.Println(bruteforce(INPUT))
+	fmt.Println(BruteForce(INPUT))
+	fmt.Println()
+	fmt.Println(FruteBorce(TEST)) // 35332647
+	fmt.Println()
+	fmt.Println(FruteBorce(INPUT))
 }
 
-func bruteforce(input string) int {
+func FruteBorce(intput string) int {
 	var (
-		n int
+		sum int
 
 		starts []string
-		btns   = strings.Split(input, " ")
+		btns = strings.Split(intput, " ")
 
-		results = make(map[int][]string, 1000)
+		results = make(map[int]struct{}, 10000)
 	)
 
 	for _, btn := range btns {
@@ -35,18 +39,62 @@ func bruteforce(input string) int {
 	}
 
 	for _, btn := range btns {
-		res := microwave([]string{btn})
-		results[res] = append(results[res], btn)
+		res := microwave(0, []string{btn})
+		results[res] = struct{}{}
+	}
+
+	for prevLen := len(results); ; {
+		for r := range results {
+			for _, btn := range btns {
+				res := microwave(r, []string{btn})
+				results[res] = struct{}{}
+			}
+		}
+
+		rl := len(results)
+		if rl == prevLen {
+			break
+		} else {
+			prevLen = rl
+		}
+	}
+
+	for i := range results {
+		sum += i
+	}
+
+	return sum
+}
+
+func BruteForce(input string) int {
+	var (
+		n int
+
+		starts []string
+		btns   = strings.Split(input, " ")
+
+		results = make(map[int]int, 1000)
+	)
+
+	for _, btn := range btns {
+		if !strings.ContainsAny(btn, "*/ob") {
+			starts = append(starts, btn)
+		}
+	}
+
+	for _, btn := range btns {
+		res := microwave(0, []string{btn})
+		results[res]++
 	}
 
 	for _, pair := range forgeSets(starts, btns, 2) {
-		res := microwave(pair)
-		results[res] = append(results[res], strings.Join(pair, " "))
+		res := microwave(0, pair)
+		results[res]++
 	}
 
 	for _, set := range forgeSets(starts, btns, 3) {
-		res := microwave(set)
-		results[res] = append(results[res], strings.Join(set, " "))
+		res := microwave(0, set)
+		results[res]++
 	}
 
 	for i := range results {
@@ -84,7 +132,7 @@ func forgeSets(starts, rest []string, top int) [][]string {
 	return sets
 }
 
-func microwave(btns []string) int {
+func microwave(init int, btns []string) int {
 	var (
 		resBuf = []int{0}
 
@@ -114,7 +162,10 @@ func microwave(btns []string) int {
 		}
 
 		mult = func(m int) {
-			itob(m * btoi())
+			n := m * btoi()
+			if n < 10000 {
+				itob(n)
+			}
 		}
 
 		divd = func(d int) {
@@ -133,6 +184,10 @@ func microwave(btns []string) int {
 
 		oct = func() {
 			newRes := strconv.FormatInt(int64(btoi()), 8)
+			if len(newRes) > 4 {
+				return
+			}
+
 			resBuf = make([]int, len(newRes))
 
 			for i := range newRes {
@@ -152,6 +207,8 @@ func microwave(btns []string) int {
 			}
 		}
 	)
+
+	itob(init)
 
 	for _, btn := range btns {
 		switch {
@@ -179,7 +236,9 @@ func microwave(btns []string) int {
 		default:
 			n, _ := strconv.Atoi(btn[1 : len(btn)-1])
 
-			resBuf = append(resBuf, n)
+			if len(resBuf) < 4 {
+				resBuf = append(resBuf, n)
+			}
 		}
 	}
 
