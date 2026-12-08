@@ -37,18 +37,19 @@ func FindMiddle(manual string) string {
 	// sum adjecent connections' counts until one unique arises
 	for {
 		// check for unique
-		checkmap := make(map[int]struct {
-			n  int
-			id string
+		checkmap := make(map[int]struct {	// this is really ugly but idk how
+			n  int				// to make it less ugly while
+			id string			// maintaining the same efficiency
 		}, 2000)
 
 		for i, c := range cc {
-			check := struct {
+			checkmap[c] = struct {
 				n  int
 				id string
-			}{n: checkmap[c].n + 1, id: i}
-
-			checkmap[c] = check
+			}{
+				n:  checkmap[c].n + 1,
+				id: i,
+			}
 		}
 
 		for _, v := range checkmap {
